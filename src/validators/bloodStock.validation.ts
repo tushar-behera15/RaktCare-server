@@ -8,6 +8,10 @@ export const bloodStockSchema = z.object({
         }
     ),
 
+    component: z
+        .enum(["Whole Blood", "PRBC", "FFP", "Platelets", "Cryoprecipitate"])
+        .default("Whole Blood"),
+
     availableUnits: z
         .number({
             error: "Available units must be a number.",

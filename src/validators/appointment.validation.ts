@@ -31,4 +31,7 @@ export const updateAppointmentStatusSchema = z.object({
         error: "Status must be one of: pending, approved, rejected, completed, cancelled",
     }),
     remarks: z.string().optional(),
+    screeningPassed: z.boolean().optional(),
+    testedSafe: z.boolean().optional(),
+    approvedForStock: z.boolean().optional(),
 });

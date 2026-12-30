@@ -6,6 +6,8 @@ export interface IDonor extends Document {
     hemoglobin?: number;
     diseases: string[];
     isAvailableForDonation: boolean;
+    consentToInvitations: boolean;
+    medicalScreeningStatus: "pending" | "cleared" | "deferred";
     lastDonationDate?: Date;
     donationCount: number;
 }
@@ -32,6 +34,15 @@ const donorSchema = new mongoose.Schema<IDonor>({
     isAvailableForDonation: {
         type: Boolean,
         default: false,
+    },
+    consentToInvitations: {
+        type: Boolean,
+        default: true,
+    },
+    medicalScreeningStatus: {
+        type: String,
+        enum: ["pending", "cleared", "deferred"],
+        default: "pending",
     },
     lastDonationDate: {
         type: Date,

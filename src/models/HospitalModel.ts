@@ -13,6 +13,13 @@ export interface IHospital extends Document {
     openingTime: string;
     closingTime: string;
     isVerified: boolean;
+    settings?: {
+        lowStockThreshold: number;
+        expiryAlertDays: number;
+        emailNotifications: boolean;
+        transferAlerts: boolean;
+        appointmentReminders: boolean;
+    };
 }
 
 const hospitalSchema = new Schema<IHospital>(
@@ -85,6 +92,14 @@ const hospitalSchema = new Schema<IHospital>(
         isVerified: {
             type: Boolean,
             default: false,
+        },
+
+        settings: {
+            lowStockThreshold: { type: Number, default: 5, min: 1 },
+            expiryAlertDays: { type: Number, default: 7, min: 1 },
+            emailNotifications: { type: Boolean, default: true },
+            transferAlerts: { type: Boolean, default: true },
+            appointmentReminders: { type: Boolean, default: true },
         },
     },
     {

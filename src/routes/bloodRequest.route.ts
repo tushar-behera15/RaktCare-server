@@ -6,8 +6,8 @@ import {
     updateBloodRequest,
     updateBloodRequestStatus,
     deleteBloodRequest,
-} from "../controllers/bloodRequestController";
-import { validate } from "../middlewares/authMiddleware";
+} from "../controllers/bloodRequest.controller";
+import { validate } from "../middlewares/auth.middleware";
 import {
     bloodRequestSchema,
     updateBloodRequestSchema,

@@ -13,6 +13,9 @@ export interface IAppointment extends Document {
   | "completed"
   | "cancelled";
 
+  screeningPassed: boolean;
+  testedSafe: boolean;
+  approvedForStock: boolean;
   remarks?: string;
 }
 
@@ -45,6 +48,21 @@ const appointmentSchema = new mongoose.Schema<IAppointment>(
         "cancelled",
       ],
       default: "pending",
+    },
+
+    screeningPassed: {
+      type: Boolean,
+      default: false,
+    },
+
+    testedSafe: {
+      type: Boolean,
+      default: false,
+    },
+
+    approvedForStock: {
+      type: Boolean,
+      default: false,
     },
 
     remarks: {

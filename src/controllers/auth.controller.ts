@@ -2,12 +2,11 @@ import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import UserModel from "../models/UserModel";
 import jwt from "jsonwebtoken";
-import { sendEmail } from "../services/email";
+import { sendEmail } from "../services/email.service";
 import { generateOtp, OtpHtml } from "../utils/otpGenerate";
 import otpModel from "../models/Otp";
 import DonorModel from "../models/DonorModel";
 import HospitalModel from "../models/HospitalModel";
-import { create } from "node:domain";
 
 export async function signup(req: Request, res: Response) {
     try {

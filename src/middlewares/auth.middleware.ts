@@ -53,3 +53,16 @@ export const isAuthenticated = (req: Request, res: Response, next: NextFunction)
         });
     }
 };
+
+export const authorizeRoles =
+    (...roles: string[]) =>
+        (req: Request, res: Response, next: NextFunction) => {
+            const userRole = (req as any).user?.role;
+            if (!userRole || !roles.includes(userRole)) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You are not authorized to access this resource.",
+                });
+            }
+            next();
+        };

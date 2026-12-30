@@ -4,6 +4,7 @@ import DonorModel from "../models/DonorModel";
 import UserModel from "../models/UserModel";
 import BloodStockModel, { IBloodStock } from "../models/BloodStockModel";
 import HospitalModel from "../models/HospitalModel";
+import DonorInvitationModel from "../models/DonorInvitationModel";
 
 export async function createAppointment(req: Request, res: Response) {
     try {
@@ -194,7 +195,7 @@ export async function getAppointmentById(req: Request, res: Response) {
 export async function updateAppointmentStatus(req: Request, res: Response) {
     try {
         const { id } = req.params;
-        const { status, remarks } = req.body;
+        const { status, remarks, screeningPassed, testedSafe, approvedForStock } = req.body;
 
         const appointment = await AppointmentModel.findById(id);
         if (!appointment) {
@@ -215,6 +216,25 @@ export async function updateAppointmentStatus(req: Request, res: Response) {
             });
         }
 
+        if (typeof screeningPassed === "boolean") appointment.screeningPassed = screeningPassed;
+        if (typeof testedSafe === "boolean") appointment.testedSafe = testedSafe;
+        if (typeof approvedForStock === "boolean") appointment.approvedForStock = approvedForStock;
+
+        if (status === "completed") {
+            const canAddToStock =
+                appointment.screeningPassed &&
+                appointment.testedSafe &&
+                appointment.approvedForStock;
+
+            if (!canAddToStock) {
+                return res.status(400).json({
+                    success: false,
+                    message:
+                        "Medical screening, safety testing, and stock approval must be confirmed before completing this donation.",
+                });
+            }
+        }
+
         appointment.status = status;
         if (remarks !== undefined) appointment.remarks = remarks;
         await appointment.save();
@@ -226,6 +246,7 @@ export async function updateAppointmentStatus(req: Request, res: Response) {
                 donor.lastDonationDate = new Date();
                 donor.donationCount = (donor.donationCount ?? 0) + 1;
                 donor.isAvailableForDonation = false;
+                donor.medicalScreeningStatus = "cleared";
                 await donor.save();
 
                 const donorUser = await UserModel.findById(donor.userId);
@@ -234,6 +255,7 @@ export async function updateAppointmentStatus(req: Request, res: Response) {
                         {
                             hospitalId: appointment.hospitalId,
                             bloodGroup: donorUser.bloodGroup as IBloodStock["bloodGroup"],
+                            component: "Whole Blood",
                         },
                         {
                             $inc: {
@@ -252,6 +274,11 @@ export async function updateAppointmentStatus(req: Request, res: Response) {
                     );
                 }
             }
+
+            await DonorInvitationModel.updateMany(
+                { appointmentId: appointment._id },
+                { $set: { status: "completed" } }
+            );
         }
 
         return res.status(200).json({
@@ -294,7 +321,7 @@ export async function getMyAppointments(req: Request, res: Response) {
         const appointments = await AppointmentModel.find(filter)
             .populate({
                 path: "hospitalId",
-                select: "name address contactNo",
+                select: "hospitalName address city state emergencyContact",
             })
             .sort({ appointmentDate: 1 });
 

@@ -124,7 +124,22 @@ export async function getHospitalById(req: Request, res: Response) {
 
 export async function getAllHospitals(req: Request, res: Response) {
     try {
-        const hospitals = await HospitalModel.find();
+        let excludeHospitalId: string | null = null;
+        const token = req.cookies?.refreshToken;
+        if (token && process.env.JWT_SECRET) {
+            try {
+                const decoded = jwt.verify(token, process.env.JWT_SECRET) as { userId: string; role?: string };
+                if (decoded.role === "hospital") {
+                    const currentHosp = await HospitalModel.findOne({ userId: decoded.userId });
+                    if (currentHosp) excludeHospitalId = currentHosp._id.toString();
+                }
+            } catch {
+                // Ignore invalid/expired token on public directory
+            }
+        }
+
+        const filter = excludeHospitalId ? { _id: { $ne: excludeHospitalId } } : {};
+        const hospitals = await HospitalModel.find(filter);
         if (!hospitals) {
             return res.status(404).json({
                 success: false,
